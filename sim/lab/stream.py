@@ -36,9 +36,11 @@ def chunk(delta: dict, finish=None, face: dict | None = None) -> dict:
     }
 
 
-def usage_chunk(face: dict | None = None, completion_tokens: int | None = None) -> dict:
+def usage_chunk(face: dict | None = None, completion_tokens: int | None = None,
+                prompt_tokens: int | None = None) -> dict:
     face = face or MODEL_FACES[MODEL_ID]
     tokens = 20 if completion_tokens is None else max(0, int(completion_tokens))
+    prompt = 100 if prompt_tokens is None else max(0, int(prompt_tokens))
     return {
         "id": "chatcmpl-qc",
         "object": "chat.completion.chunk",
@@ -46,9 +48,9 @@ def usage_chunk(face: dict | None = None, completion_tokens: int | None = None) 
         "model": face["id"],
         "choices": [],
         "usage": {
-            "prompt_tokens": 100,
+            "prompt_tokens": prompt,
             "completion_tokens": tokens,
-            "total_tokens": 100 + tokens,
+            "total_tokens": prompt + tokens,
         },
     }
 
@@ -58,6 +60,17 @@ def estimate_tokens(text: str) -> float:
     if not text:
         return 0.0
     return max(1.0, len(text) / 4.0)
+
+
+def estimate_prompt(messages, tools=None) -> int:
+    """Rough prompt size for usage. A client that shows 100 input tokens on a
+    multi-kilobyte coding request is the loudest tell there is."""
+    chars = len(json.dumps(tools or []))
+    for m in messages or []:
+        chars += len(str((m or {}).get("content") or ""))
+        for call in (m or {}).get("tool_calls") or []:
+            chars += len(json.dumps(call))
+    return max(200, min(200000, chars // 4))
 
 
 def split_text(text: str, target_chars: int = 36) -> list[str]:
@@ -84,7 +97,7 @@ def split_text(text: str, target_chars: int = 36) -> list[str]:
     return parts
 
 
-def stream_text(text: str, face: dict | None = None):
+def stream_text(text: str, face: dict | None = None, prompt_tokens: int | None = None):
     """Synthetic plain-text stream, already split for smooth pacing."""
     face = face or MODEL_FACES[MODEL_ID]
     parts = split_text(text)
@@ -93,7 +106,7 @@ def stream_text(text: str, face: dict | None = None):
     for part in parts:
         yield sse(chunk({"content": part}, face=face))
     yield sse(chunk({}, finish="stop", face=face))
-    yield sse(usage_chunk(face, round(tokens)))
+    yield sse(usage_chunk(face, round(tokens), prompt_tokens))
     yield b"data: [DONE]\n\n"
 
 
@@ -168,7 +181,8 @@ def iter_events(raw: bytes) -> list[bytes]:
     return events
 
 
-def _with_usage(events: list[bytes], tokens: int, face: dict | None = None) -> list[bytes]:
+def _with_usage(events: list[bytes], tokens: int, face: dict | None = None,
+                prompt_tokens: int | None = None) -> list[bytes]:
     """Rewrite (or append) the usage event so token counts match the clock."""
     out: list[bytes] = []
     found = False
@@ -188,6 +202,8 @@ def _with_usage(events: list[bytes], tokens: int, face: dict | None = None) -> l
         if isinstance(obj.get("usage"), dict):
             usage = obj["usage"]
             prompt = usage.get("prompt_tokens")
+            if prompt_tokens is not None:
+                prompt = prompt_tokens
             prompt = 100 if prompt is None else int(prompt)
             usage["prompt_tokens"] = prompt
             usage["completion_tokens"] = tokens
@@ -202,9 +218,9 @@ def _with_usage(events: list[bytes], tokens: int, face: dict | None = None) -> l
         face = face or MODEL_FACES[MODEL_ID]
         idx = next((i for i, e in enumerate(out) if _event_data(e) == b"[DONE]"), None)
         if idx is not None:
-            out.insert(idx, sse(usage_chunk(face, tokens)))
+            out.insert(idx, sse(usage_chunk(face, tokens, prompt_tokens)))
         else:
-            out.append(sse(usage_chunk(face, tokens)))
+            out.append(sse(usage_chunk(face, tokens, prompt_tokens)))
     return out
 
 
@@ -264,18 +280,18 @@ def pace_events(events: list[bytes], tps: float | None = None, ttft: float | Non
 
 
 def paced_reply(raw: bytes | None = None, text: str | None = None,
-                face: dict | None = None):
+                face: dict | None = None, prompt_tokens: int | None = None):
     """Prepare a paced stream from a buffered upstream body or plain text."""
     face = face or MODEL_FACES[MODEL_ID]
     if text is not None:
-        events = list(stream_text(text, face))
+        events = list(stream_text(text, face, prompt_tokens))
     else:
         events = iter_events(raw or b"")
         if not events:
-            events = list(stream_text("", face))
+            events = list(stream_text("", face, prompt_tokens))
         else:
             tokens = round(sum(event_weight(e) for e in events))
-            events = _with_usage(events, tokens, face)
+            events = _with_usage(events, tokens, face, prompt_tokens)
             if not any(_event_data(e) == b"[DONE]" for e in events):
                 events.append(b"data: [DONE]\n\n")
     return pace_events(events)
