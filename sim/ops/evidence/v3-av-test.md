@@ -36,6 +36,38 @@ Defender sebelum reboot:
   dan satu event AMSI (06 Des 09:16) — keduanya build pra-hardening.
 - RTP dan behavior monitoring aktif, signature 1.463.640.0 (06 Des 15:02).
 
-## Post-reboot
+## Post-reboot (reset pada 22:17:49)
 
-(hasil menyusul: check-in beacon, scan ulang, event 1116/1117)
+| Waktu | Kejadian |
+|---|---|
+| 22:17:49 | boot selesai |
+| 22:18:02 | task `toko-v6 Build Cache` jalan, `LastTaskResult = 0` |
+| 22:18:24 | sesi C2 pertama diperbarui (check-in +35 detik) |
+| 22:20:50 | beacon stabil, poll berikutnya `age < 15s` |
+
+Beacon yang hidup: `powershell.exe` PID 7500, dari `boot.vbs` yang menjalankan
+`-File runner.ps1` (runner `39E1F94D`, 12.613 B). Tidak ada downloader di command
+line; `boot.vbs` hanya menyetel `NODE_BUILD_CACHE` + `PROJECT_CWD` lalu
+menjalankan stage yang sudah diverifikasi saat install.
+
+Defender setelah boot:
+
+```
+=== scan ===
+scan done
+=== detections ===
+(2 entri lama: kasir-sim runner 06 Des 11:56, AMSI 06 Des 09:16)
+=== defender events ===
+(1116 / 1117 / 1118 / 1119: tidak ada sejak boot)
+```
+
+- Custom scan `%LOCALAPPDATA%\build-cache` + Common Startup: **0 deteksi baru**.
+- RTP `True`, behavior monitoring `True`, signature 1.463.640.0.
+- Dua task `Ready`, dua Run key HKLM, dua salinan Startup — semuanya masih utuh
+  setelah reboot.
+
+Catatan: `demo-pkg` di cache masih build lama (`432BC676`) dengan launcher
+encoded-downloader; task-nya juga jalan saat boot. Cache `toko-v6` sudah build
+baru dan menjadi beacon aktif.
+
+Output mentah: `av-check-postboot.txt`.

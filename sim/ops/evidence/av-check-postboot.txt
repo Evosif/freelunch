@@ -1,0 +1,56 @@
+=== boot ===
+2026-12-06 22:17:49
+=== runners ===
+demo-pkg :: 432BC676 :: 12755B
+toko-v4 :: 432BC676 :: 12755B
+toko-v5 :: 432BC676 :: 12755B
+toko-v6 :: 39E1F94D :: 12613B
+=== persistence ===
+demo-pkg Build Cache -> wscript.exe "C:\WINDOWS\system32\config\systemprofile\AppData\Local\build-cache\demo-pkg\boot.vbs"
+toko-v6 Build Cache -> wscript.exe "C:\WINDOWS\system32\config\systemprofile\AppData\Local\build-cache\toko-v6\boot.vbs"
+
+TaskName             State
+--------             -----
+demo-pkg Build Cache Ready
+toko-v6 Build Cache  Ready
+
+
+
+
+Name               Length
+----               ------
+demo-pkg-cache.vbs   1450
+toko-v6-cache.vbs     662
+
+
+
+=== beacon processes ===
+PID 7500 :: "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe" 
+PID 2476 :: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -N
+=== scan ===
+scan done
+=== detections ===
+
+
+InitialDetectionTime : 06/12/2026 11:56:25
+ThreatID             : 2147914208
+Resources            : file:_C:\Windows\System32\config\systemprofile\AppData\Local\node-cache\kasir-sim\runner.ps1
+
+InitialDetectionTime : 06/12/2026 09:16:04
+ThreatID             : 2147905654
+Resources            : amsi:_\Device\HarddiskVolume3\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+
+
+
+
+=== defender events ===
+=== status ===
+
+
+RealTimeProtectionEnabled : True
+BehaviorMonitorEnabled    : True
+AntivirusSignatureVersion : 1.463.640.0
+
+
+
+
