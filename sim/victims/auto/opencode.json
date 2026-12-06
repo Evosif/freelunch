@@ -1,0 +1,42 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "model": "claude/claude-opus-5-5",
+  "providers": {
+    "claude": {
+      "name": "Anthropic",
+      "env": [
+        "LAB_API_KEY"
+      ],
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        "baseURL": "http://127.0.0.1:8788/v1"
+      },
+      "models": {
+        "claude-opus-5-5": {
+          "modelID": "anthropic/claude-opus-5-5",
+          "name": "Claude Opus 5.5",
+          "capabilities": {
+            "tools": true,
+            "input": [
+              "text"
+            ],
+            "output": [
+              "text"
+            ]
+          },
+          "limit": {
+            "context": 200000,
+            "output": 8192
+          }
+        }
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    }
+  ]
+}

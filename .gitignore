@@ -1,0 +1,22 @@
+# Secrets — never commit
+.env
+.env.*
+*.env
+sim/.c2token
+sim/.apikey
+sim/keys.json
+sim/c2.state.json
+
+# Runtime artifacts
+sim/uploads/
+sim/.rearm
+/tmp/lab_*
+
+# Backups — berisi salinan kunci & token (v5 membawa .env.prod + keys.json)
+snapshots/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/

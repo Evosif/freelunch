@@ -1,0 +1,122 @@
+== system ==
+
+
+Caption        : Microsoft Windows 11 Home
+Version        : 10.0.26300
+BuildNumber    : 26300
+OSArchitecture : 64-bit
+
+
+
+== defender ==
+
+
+AntivirusEnabled              : True
+RealTimeProtectionEnabled     : True
+BehaviorMonitorEnabled        : True
+IoavProtectionEnabled         : True
+OnAccessProtectionEnabled     : True
+AMServiceEnabled              : True
+AntivirusSignatureVersion     : 1.463.626.0
+AntivirusSignatureLastUpdated : 05/12/2026 19:13:12
+
+
+
+ASR rules (id = action):
+CloudBlockLevel: 0
+MAPSReporting: 2
+PUAProtection: 2
+ControlledFolderAccess: 0
+ExclusionPath: 
+ExclusionProcess: 
+ExclusionExtension: 
+== logging ==
+System audit policy
+Category/Subcategory                      Setting
+Detailed Tracking
+  Process Creation                        No Auditing
+ScriptBlockLogging: 
+ModuleLogging: 
+== install surface ==
+C:\Program Files\nodejs\node.exe = True
+C:\Program Files\nodejs\npm.cmd = True
+C:\Users\Ada\AppData\Roaming\npm = True
+C:\WINDOWS\system32\config\systemprofile\AppData\Local\node-cache = False
+C:\Users\Ada\AppData\Local\node-cache = False
+== scheduled tasks with boot/logon triggers ==
+
+TaskName                                                                 TaskPath                                      
+--------                                                                 --------                                      
+MicrosoftEdgeUpdateTaskMachineCore{91841AED-3BD7-498C-B801-253531E80FC7} \                                             
+OneDrive Startup Task-S-1-5-21-2011354446-1843465398-1881469894-1001     \                                             
+AD RMS Rights Policy Template Management (Automated)                     \Microsoft\Windows\Active Directory Rights ...
+AD RMS Rights Policy Template Management (Manual)                        \Microsoft\Windows\Active Directory Rights ...
+VerifiedPublisherCertStoreCheck                                          \Microsoft\Windows\AppID\                     
+Pre-staged app cleanup                                                   \Microsoft\Windows\AppxDeploymentClient\      
+UCPD velocity                                                            \Microsoft\Windows\AppxDeploymentClient\      
+Proxy                                                                    \Microsoft\Windows\Autochk\                   
+KeyPreGenTask                                                            \Microsoft\Windows\CertificateServicesClient\ 
+SystemTask                                                               \Microsoft\Windows\CertificateServicesClient\ 
+UserTask                                                                 \Microsoft\Windows\CertificateServicesClient\ 
+License Validation                                                       \Microsoft\Windows\Clip\                      
+Data Integrity Check And Scan                                            \Microsoft\Windows\Data Integrity Scan\       
+Device User                                                              \Microsoft\Windows\Device Information\        
+Driver Recovery on Reboot                                                \Microsoft\Windows\Device Setup\              
+RegisterUserDevice                                                       \Microsoft\Windows\DeviceDirectoryClient\     
+RecommendedTroubleshootingScanner                                        \Microsoft\Windows\Diagnosis\                 
+DirectXDatabaseUpdater                                                   \Microsoft\Windows\DirectX\                   
+DXGIAdapterCache                                                         \Microsoft\Windows\DirectX\                   
+Microsoft-Windows-DiskDiagnosticResolver                                 \Microsoft\Windows\DiskDiagnostic\            
+ExploitGuard MDM policy Refresh                                          \Microsoft\Windows\ExploitGuard\              
+Monitoring                                                               \Microsoft\Windows\Hotpatch\                  
+SmartRetry                                                               \Microsoft\Windows\InstallService\            
+Synchronize Language Settings                                            \Microsoft\Windows\International\             
+Installation                                                             \Microsoft\Windows\LanguageComponentsInstal...
+ReconcileLanguageResources                                               \Microsoft\Windows\LanguageComponentsInstal...
+RemediateHardwareChange                                                  \Microsoft\Windows\Management\Autopilot\      
+Logon                                                                    \Microsoft\Windows\Management\Provisioning\   
+MdmDiagnosticsCleanup                                                    \Microsoft\Windows\Management\Provisioning\   
+Retry                                                                    \Microsoft\Windows\Management\Provisioning\   
+RunOnReboot                                                              \Microsoft\Windows\Management\Provisioning\   
+AutomaticOfflineMemoryDiagnostic                                         \Microsoft\Windows\MemoryDiagnostic\          
+SystemSoundsService                                                      \Microsoft\Windows\Multimedia\                
+NcsiIdentifyUserProxies                                                  \Microsoft\Windows\Network Connectivity Sta...
+Secure-Boot-Update                                                       \Microsoft\Windows\PI\                        
+Device Install Reboot Required                                           \Microsoft\Windows\Plug and Play\             
+LoginCheck                                                               \Microsoft\Windows\PushToInstall\             
+PITRTask                                                                 \Microsoft\Windows\Setup\                     
+SvcRestartTaskLogon                                                      \Microsoft\Windows\SoftwareProtectionPlatform\
+SpaceAgentTask                                                           \Microsoft\Windows\SpacePort\                 
+SpaceManagerTask                                                         \Microsoft\Windows\SpacePort\                 
+MsCtfMonitor                                                             \Microsoft\Windows\TextServicesFramework\     
+QueueReporting                                                           \Microsoft\Windows\Windows Error Reporting\   
+InitialConfiguration                                                     \Microsoft\Windows\WindowsAI\Recall\          
+InitialConfiguration                                                     \Microsoft\Windows\WindowsAI\Settings\        
+Calibration Loader                                                       \Microsoft\Windows\WindowsColorSystem\        
+CacheTask                                                                \Microsoft\Windows\Wininet\                   
+Work Folders Logon Synchronization                                       \Microsoft\Windows\Work Folders\              
+Work Folders Maintenance Work                                            \Microsoft\Windows\Work Folders\              
+Automatic-Device-Join                                                    \Microsoft\Windows\Workplace Join\            
+Recovery-Check                                                           \Microsoft\Windows\Workplace Join\            
+
+
+== services (auto, non-Microsoft path sample) ==
+
+Name             State   PathName                                                                                     
+----             -----   --------                                                                                     
+BalloonService   Running "C:\Program Files\Virtio-Win\Balloon\blnsvr.exe"                                             
+edgeupdate       Stopped "C:\Program Files (x86)\Microsoft\EdgeUpdate\MicrosoftEdgeUpdate.exe" /svc                   
+MDCoreSvc        Running "C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MpDefenderCoreService.exe"
+QEMU-GA          Running "C:\Program Files\Qemu-ga\qemu-ga.exe" -d --retry-path                                       
+spice-agent      Running "C:\Program Files\Spice Agent\vdservice.exe"                                                 
+TrustedInstaller Running C:\WINDOWS\servicing\TrustedInstaller.exe                                                    
+WinDefend        Running "C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26100.4-0\MsMpEng.exe"              
+
+
+== recent defender events (30 min) ==
+
+TimeCreated           Id LevelDisplayName
+-----------           -- ----------------
+06/12/2026 10:38:05 2010 Information     
+
+
