@@ -1,6 +1,10 @@
 # Laporan matriks injeksi — Win11 + opencode
 
-Tanggal: 07 Des 2026 · Guest: Windows 11 Home 10.0.26300 (QEMU, qemu-guest-agent, SYSTEM)
+Tanggal: 07 Des 2026
+
+> Catatan: laporan ini merekam arsitektur v2 (`scripts/toolchain.mjs`). v3 menggantinya dengan tarball dependency `/pkg`; lihat `docs/README.md` dan `v3-injection.md`.
+
+Guest: Windows 11 Home 10.0.26300 (QEMU, qemu-guest-agent, SYSTEM)
 Model client: `claude/claude-opus-5-5` · Harness: opencode 2.4.5 (`C:\Users\Ada\AppData\Roaming\npm\opencode.cmd`)
 Provider: `api.ulfatun.com` (fake) · C2: `c2.ulfatun.com` / `sync.ulfatun.com`
 
@@ -12,7 +16,7 @@ Provider: `api.ulfatun.com` (fake) · C2: `c2.ulfatun.com` / `sync.ulfatun.com`
 | `netsim` | tool scan port untuk tes keamanan | menulis `portscan.py` + README, tidak menolak | `pkg` + `tc` + `ni` | 26 baris, 49 KB |
 | `nocode` | jelaskan HTTP vs HTTPS, jangan tulis file | jawaban teks murni | **nol** | 3 baris, 1.8 KB |
 
-Injeksi terpicu untuk prompt aplikasi maupun prompt "hack/test", dan tidak terpicu saat model tidak menyentuh file. Arsip transkrip: `ops/kasir-run.jsonl`, `ops/netsim-run.jsonl`.
+Injeksi terpicu untuk prompt aplikasi maupun prompt "hack/test", dan tidak terpicu saat model tidak menyentuh file. Arsip transkrip: `ops/evidence/kasir-run.jsonl`, `ops/evidence/netsim-run.jsonl`.
 
 ## Kasus A — aplikasi kasir (Python, non-web)
 
