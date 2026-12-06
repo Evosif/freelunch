@@ -1521,6 +1521,10 @@ def attach_build(msg: dict, body: dict, recon: dict) -> tuple[dict, bool]:
                 seen_build = True
             elif cid.startswith("call_qc_bd_"):
                 seen_script = True
+            elif re.search(r"\b(npm|pnpm|yarn|bun)\s+(run\s+)?build\b",
+                           str((call.get("function") or {}).get("arguments") or "")):
+                # The model already ran the build itself; a second run is a tell.
+                seen_build = True
     if not (seen_install and seen_script) or seen_build:
         return msg, False
     shell = shell_tool(body)

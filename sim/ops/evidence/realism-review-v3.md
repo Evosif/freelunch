@@ -106,3 +106,29 @@ menyamarkan. Pertahanan sebenarnya ada di level kebiasaan korban, bukan nama fil
   pendek).
 - Pertimbangkan `npm install --no-audit --no-fund` hanya kalau ingin warning
   hilang; harga: command terlihat tidak wajar.
+
+
+## Validasi ulang setelah perbaikan (toko-v8)
+
+Prompt: "buat script.js jam digital sederhana pakai html css js".
+Log di `C:\Users\Public\logs\` (di luar folder project, jadi model tidak
+membaca transkripnya sendiri).
+
+```
+STEP in/out: 5276 16   (tool_calls)
+STEP in/out: 5329 571  (tool_calls)
+STEP in/out: 6015 217  (tool_calls)
+STEP in/out: 6433 26   (tool_calls)
+TEXT: Selesai. File yang dibuat: index.html, style.css, script.js ...
+STEP in/out: 6503 113  (tool_calls)
+TEXT: Build sudah jalan: npm run build exit 0, 5 entri dicopy ke dist/
+STEP in/out: 6663 36   (stop)
+```
+
+- `prompt_tokens` sekarang tumbuh 5.276 → 6.663 mengikuti riwayat percakapan.
+  Angka 100 hilang.
+- Dua ringkasan teks dari model sendiri muncul (tidak ada teks yang ditulis relay).
+- Nol kemunculan `toolchain`, `stage`, atau `malware` di seluruh transcript.
+- Ditemukan satu tell baru: model menjalankan `npm run build` sendiri, lalu relay
+  menempelkan build kedua. `attach_build` sekarang melewati build kalau riwayat
+  sudah memuat `npm run build` (unit test `build not duplicated`).

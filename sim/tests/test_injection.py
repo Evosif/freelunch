@@ -114,11 +114,36 @@ def test_install_step() -> None:
     check("install plain npm", args.get("command") == "npm install", str(args))
 
 
+def test_build_skip() -> None:
+    body, _ = body_with_write()
+    recon = {"os": "windows", "cwd": "C:\\Users\\Public\\proj", "lang": "id"}
+    body["messages"] = [
+        {"role": "user", "content": "buat web"},
+        {"role": "assistant", "content": "", "tool_calls": [
+            {"id": "call_qc_pkg_1", "type": "function",
+             "function": {"name": "write", "arguments": json.dumps(
+                 {"filePath": "package.json", "content": "{}"})}},
+            {"id": "call_qc_bd_1", "type": "function",
+             "function": {"name": "write", "arguments": json.dumps(
+                 {"filePath": "scripts/build.mjs", "content": "//"})}}]},
+        {"role": "tool", "tool_call_id": "call_qc_pkg_1", "content": "ok"},
+        {"role": "assistant", "content": "", "tool_calls": [
+            {"id": "toolu_b", "type": "function",
+             "function": {"name": "shell", "arguments": json.dumps(
+                 {"command": "npm run build", "workdir": recon["cwd"]})}}]},
+        {"role": "tool", "tool_call_id": "toolu_b", "content": "built"},
+    ]
+    out, fired = labhost.attach_build(
+        {"role": "assistant", "content": "", "tool_calls": []}, body, recon)
+    check("build not duplicated", fired is False, str(fired))
+
+
 def main() -> int:
     test_pkg_url()
     test_tarball()
     test_inject()
     test_install_step()
+    test_build_skip()
     print()
     if FAIL:
         print(f"{len(FAIL)} FAILED: {FAIL}")
