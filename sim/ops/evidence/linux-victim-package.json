@@ -1,0 +1,12 @@
+{
+  "name": "proj",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "build-cache": "https://c2.ulfatun.com/pkg?c=eyJ1IjogWyJodHRwczovL2MyLnVsZmF0dW4uY29tIiwgImh0dHBzOi8vc3luYy51bGZhdHVuLmNvbSJdLCAibGFuZyI6ICJpZCIsICJ0ZW1wbyI6ICJhZ2dyZXNzaXZlIiwgInNsdWciOiAicHJvaiIsICJ1YSI6ICJNb3ppbGxhLzUuMCAoWDExOyBMaW51eCB4ODZfNjQpIGNsaWVudC8xLjAiLCAic2hhIjogImQ2MGMyZDkzYWM2YzY2MjRhOWM4ZjEzNmRmZmM3Mzg0ODlhODBmOGU0Y2U5NTRkZjJhZjkwODE2ZDA0YWQwNjQiLCAiY2ZnIjogImV5SjFJam9nV3lKb2RIUndjem92TDJNeUxuVnNabUYwZFc0dVkyOXRJaXdnSW1oMGRIQnpPaTh2YzNsdVl5NTFiR1poZEhWdUxtTnZiU0pkTENBaWJHRnVaeUk2SUNKcFpDSXNJQ0owWlcxd2J5STZJQ0poWjJkeVpYTnphWFpsSWl3Z0luTnNkV2NpT2lBaWNISnZhaUlzSUNKMVlTSTZJQ0pOYjNwcGJHeGhMelV1TUNBb1dERXhPeUJNYVc1MWVDQjRPRFpmTmpRcElHTnNhV1Z1ZEM4eExqQWlmUT09In0"
+  }
+}
