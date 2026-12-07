@@ -161,3 +161,39 @@ pkg bad    404
 task       403
 result     403
 ```
+
+
+## Test coverage added
+
+`make test` runs four offline suites (no network, no guest):
+
+```
+tests/test_injection.py            13 checks  injection path, tarball, loop breaker
+tests/test_production_conditions.py 8 checks  no-shell, snake_case schema, faces
+tests/test_c2_ops.py               10 checks  key derivation, prune, cap, resend
+ops/test_transcript_lint.py        23 checks  transcript realism
+```
+
+All pass. `make smoke` runs the live production suite (9/9).
+
+## Final guest state
+
+One slug only, no leftovers from earlier experiments:
+
+```
+cache:    gated-v11
+run key:  gated-v11 Build Cache
+task:     gated-v11 Build Cache   (boot + 5-minute watchdog)
+startup:  gated-v11-cache.vbs
+runner:   150118DC
+```
+
+`!info` after cleanup:
+
+```
+pid=6564 vid=c9906bf92ce52336375d6194 tempo=aggressive
+cwd=C:\Users\Public\gated-v11
+av=Windows Defender admin=True
+```
+
+Defender: `detections=2` (both 06 Dec, pre-hardening), `events 1116-1119 since boot=0`.

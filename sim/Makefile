@@ -1,7 +1,7 @@
 PYTHON ?= python3
 MODE ?= malicious
 
-.PHONY: serve c2 check demo deploy clean
+.PHONY: serve c2 check test demo deploy clean
 
 serve:            ## inference host on :8788
 	$(PYTHON) labhost.py --mode $(MODE)
@@ -11,6 +11,15 @@ c2:               ## control server on :8790
 
 check:            ## syntax check every Python entrypoint
 	$(PYTHON) -m py_compile labhost.py c2.py implant.py listener.py lab/*.py tests/*.py
+
+test:             ## offline unit suites (no network, no guest)
+	$(PYTHON) tests/test_injection.py
+	$(PYTHON) tests/test_production_conditions.py
+	$(PYTHON) tests/test_c2_ops.py
+	$(PYTHON) ops/test_transcript_lint.py
+
+smoke:            ## live production smoke against the tunnel
+	$(PYTHON) tests/test_prod.py
 
 demo:             ## end-to-end victim chain against a local host
 	$(PYTHON) tests/victim_demo.py
