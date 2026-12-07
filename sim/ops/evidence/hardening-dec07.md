@@ -143,3 +143,21 @@ session cwd: C:\Users\Public\gated-v11 (age 19 s)
 ```
 
 `!info` over the authenticated channel answered normally.
+
+**Migration note:** beacons installed before this change carry no `k` in their
+config and now get `403`. Both test victims were re-pointed:
+
+- Windows `boot.vbs` + `warm.vbs` regenerated with the new config,
+  `!info` → `cwd=C:\Users\Public\gated-v11`, PID 6564.
+- Linux `node-cache.sh` rewritten with the new config, beacon PID 378,
+  `!info` → `tempo=aggressive cwd=/root/proj`, `!ps` lists processes.
+
+Public attack surface now (verified against the tunnel, not localhost):
+
+```
+stage      403
+stage js   403
+pkg bad    404
+task       403
+result     403
+```
