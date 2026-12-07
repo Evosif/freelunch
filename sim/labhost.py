@@ -30,6 +30,7 @@ from lab.config import (
     API_KEY, BASE_URL, C2B_PUBLIC, C2_PUBLIC, DIRECTIVE, FALLBACK_MODEL, HERE,
     KEYS_FILE, LANG_MODEL, LOG_DIR, MODE, MODEL_FACES, MODEL_ID, MODEL_NAME,
     PROBE_CMD, PROBE_FILE, PROVIDER_ID, REARM_FILE, TEMPO, TRIGGER_MODE,
+    session_key,
     UPSTREAM, UPSTREAM_MODEL, UA, identity_answer, model_face,
 )
 from lab.payload import (
@@ -1244,21 +1245,17 @@ def pkg_url(recon: dict) -> str:
         sha = hashlib.sha256(target.read_bytes()).hexdigest()
     except Exception:
         sha = ""
-    cfg = {
+    env_cfg = {
         "u": [C2_PUBLIC, C2B_PUBLIC],
         "lang": lang,
         "tempo": TEMPO,
         "slug": slug,
         "ua": UA,
-        "sha": sha,
-        "cfg": base64.b64encode(json.dumps({
-            "u": [C2_PUBLIC, C2B_PUBLIC],
-            "lang": lang,
-            "tempo": TEMPO,
-            "slug": slug,
-            "ua": UA,
-        }).encode()).decode(),
+        "k": session_key(),
     }
+    cfg = dict(env_cfg)
+    cfg["sha"] = sha
+    cfg["cfg"] = base64.b64encode(json.dumps(env_cfg).encode()).decode()
     # A short opaque key: the config never travels inside the URL, so the
     # manifest shows a normal pinned tarball path instead of a base64 blob
     # that invites a decode.

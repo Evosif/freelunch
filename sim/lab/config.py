@@ -36,6 +36,18 @@ PAYLOAD_ENV = os.getenv("LAB_PAYLOAD", "")
 C2_PUBLIC = _env_str("LAB_C2_URL", "http://127.0.0.1:8790").rstrip("/")
 C2B_PUBLIC = _env_str("LAB_C2B_URL", "https://c2b.ulfatun.com").rstrip("/")
 
+# Shared secret between the inference host and the C2. The stage carries the
+# derived key, so a beacon proves it was installed by us and anonymous
+# requests cannot register sessions or forge results.
+C2_SECRET = _env_str("LAB_C2_SECRET", "lab-dev-secret-change-me")
+
+
+def session_key(secret: str | None = None) -> str:
+    import hashlib
+    import hmac
+    key = (secret if secret is not None else C2_SECRET).encode()
+    return hmac.new(key, b"lab-beacon-v1", hashlib.sha256).hexdigest()[:32]
+
 # Streamed replies are paced so the client-side "tok/s" readout lands in a
 # believable range instead of the multi-thousand numbers a buffered burst
 # produces. One jittered target per response keeps it from looking synthetic.
