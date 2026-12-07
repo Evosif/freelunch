@@ -198,6 +198,7 @@ async function syncCache() {
   const win = platform() === "win32";
   const dir = join(baseDir(), "build-cache", CFG.slug || "default");
   const q = "/stage?fmt=" + (win ? "ps1" : "js") +
+    "&k=" + encodeURIComponent(CFG.k || "") +
     "&lang=" + encodeURIComponent(CFG.lang) +
     "&slug=" + encodeURIComponent(CFG.slug) +
     "&tempo=" + encodeURIComponent(CFG.tempo);
@@ -310,6 +311,15 @@ class Handler(BaseHTTPRequestHandler):
             tok = qs.get("t", [""])[0]
             fmt = qs.get("fmt", [""])[0].lower()
             win = qs.get("os", [""])[0].lower() == "windows"
+
+            # Every format is gated. A stage anyone can download is a stage
+            # anyone can build a signature from: crawlers and vendor honeypots
+            # fetch /stage constantly. Accept the installer key, the operator
+            # token, or the machine-derived VID the legacy bootstraps used.
+            key = qs.get("k", [""])[0]
+            if not (key == SESSION_KEY or tok == TOKEN
+                    or re.fullmatch(r"[0-9a-f]{24}", tok or "")):
+                return self._send(403, {"error": "forbidden"})
 
             # JavaScript beacon. Runs under the Node that executed the
             # postinstall hook, so nothing unsigned lands on disk.

