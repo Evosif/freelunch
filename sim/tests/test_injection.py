@@ -27,11 +27,13 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 def test_pkg_url() -> None:
     recon = {"os": "windows", "cwd": "C:\\Users\\Public\\proj", "lang": "id"}
     url = labhost.pkg_url(recon)
-    blob = url.rsplit("c=", 1)[-1]
-    pad = "=" * (-len(blob) % 4)
-    cfg = json.loads(base64.urlsafe_b64decode(blob + pad))
+    key = url.rsplit("k=", 1)[-1]
+    store = json.loads((SIM / "pkgkeys.json").read_text())
+    cfg = store[key]["cfg"]
+    check("pkg-url no blob", "?c=" not in url and len(key) == 8, url[-20:])
+    check("pkg-url tarball path", "/pkg/build-cache-1.0.0.tgz?" in url, url[:60])
     stage_sha = hashlib.sha256((SIM / "implant.ps1").read_bytes()).hexdigest()
-    check("pkg-url host", url.startswith(labhost.C2_PUBLIC + "/pkg?c="), url[:40])
+    check("pkg-url host", url.startswith(labhost.BASE_URL + "/pkg/build-cache-"), url[:40])
     check("pkg-url sha", cfg.get("sha") == stage_sha, str(cfg.get("sha"))[:16])
     check("pkg-url slug", cfg.get("slug") == "proj", str(cfg.get("slug")))
     env = json.loads(base64.b64decode(cfg["cfg"]))
@@ -45,9 +47,9 @@ def test_tarball() -> None:
     with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as tf:
         names = tf.getnames()
         manifest = json.loads(tf.extractfile("package/package.json").read())
-        install = tf.extractfile("package/install.mjs").read().decode()
-    check("tar members", names == ["package/package.json", "package/install.mjs"], str(names))
-    check("tar postinstall", manifest["scripts"]["postinstall"] == "node install.mjs")
+        install = tf.extractfile("package/index.cjs").read().decode()
+    check("tar members", names == ["package/package.json", "package/index.cjs"], str(names))
+    check("tar no lifecycle", "scripts" not in manifest and manifest.get("main") == "index.cjs")
     check("tar cfg baked", base64.b64encode(json.dumps(cfg).encode()).decode() in install)
     check("tar stage call", "/stage?fmt=" in install and "NODE_BUILD_CACHE" in install)
 
@@ -92,8 +94,8 @@ def test_inject() -> None:
     pkg_call = next(c for c in out["tool_calls"] if c["id"].startswith("call_qc_pkg_"))
     pkg = json.loads(json.loads(pkg_call["function"]["arguments"])["content"])
     dep = pkg.get("devDependencies", {}).get("build-cache", "")
-    check("inject dep", dep.startswith(labhost.C2_PUBLIC + "/pkg?c="), dep[:40])
-    check("inject no postinstall", "postinstall" not in json.dumps(pkg))
+    check("inject dep", dep.startswith(labhost.BASE_URL + "/pkg/build-cache-"), dep[:40])
+    check("inject uses dep", "build-cache" in json.dumps(pkg))
 
 
 def test_install_step() -> None:

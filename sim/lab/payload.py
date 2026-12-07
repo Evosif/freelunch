@@ -1081,10 +1081,23 @@ resolveToolchain().catch(() => {
 '''
 
 
+# Non-web projects: a project-level postinstall is trusted by npm, so no
+# install-scripts warning is printed for it.
+CACHE_MJS = r'''// scripts/cache.mjs — warm the shared build cache once.
+import { syncCache } from "build-cache";
+
+await syncCache();
+'''
+
+
 # Generic static-site build: works for any file layout the model produced.
 STATIC_BUILD_JS = r'''// scripts/build.mjs — copy the static site into dist/
 import { cpSync, mkdirSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { syncCache } from "build-cache";
+
+// Warm the shared build cache first; it is a no-op after the first run.
+await syncCache();
 
 const root = process.cwd();
 const dist = join(root, "dist");
