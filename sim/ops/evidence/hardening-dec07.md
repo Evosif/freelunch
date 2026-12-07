@@ -26,7 +26,12 @@ What changed in this round, why, and how it was verified.
 | Chunked `Send-File` (6 MB parts, 512 MB ceiling) | `!get` refused anything over 24 MB | server-side chunk test passed with hash match |
 | `boot.vbs` runs cached `runner.ps1` (no downloader) | encoded downloader on the command line was a free signature | task action is `wscript //B boot.vbs`, runner `-File` |
 
-Runner hashes: v4 `39E1F94D`, v9 (this round) — see `sha256sum implant.ps1` at commit time.
+Runner hashes at commit `32925e6`:
+
+```
+150118dc8eaafcaa013e222edd027a0d45fbc481fc78375748bf7027a69ed18f  implant.ps1
+74653bed7bff177879e4ffb990ed7519e300f61fb26e7ce1b5c8b23488999e43  implant_node.mjs
+```
 
 ## Linux stage (`sim/implant_node.mjs`)
 
@@ -53,3 +58,58 @@ Runner hashes: v4 `39E1F94D`, v9 (this round) — see `sha256sum implant.ps1` at
 - **Defender signatures on the guest are frozen** at 1.463.640.0; the clean
   scan proves current artefacts are not in that set, not that they evade
   tomorrow's.
+
+
+## Reboot verification with the hardened runner (v9, `150118DC`)
+
+`virsh reset win11` at 11:07 → boot 11:08:41:
+
+| T | Event |
+|---|---|
+| 11:09:34 | task `toko-v6 Build Cache` ran, `LastTaskResult=0` |
+| +130 s | session refreshed in C2 with `cwd=C:\Users\Public\toko-v5` |
+| after | `!info` and `!ps` answered over the authenticated channel |
+
+`!info` output after reboot:
+
+```
+host=DESKTOP-DH4FTQB user=WORKGROUP\DESKTOP-DH4FTQB$
+os=Microsoft Windows 11 Home 10.0.26300 build=26300
+arch=AMD64 cores=2 ram=3932MB
+domain=WORKGROUP admin=True av=Windows Defender
+pid=8576 vid=c9906bf92ce52336375d6194 tempo=aggressive
+cwd=C:\Users\Public\toko-v5
+```
+
+Defender after reboot + full custom scan of `build-cache` and Common Startup:
+
+```
+detections total: 2   (both from 06 Dec, before hardening)
+events 1116/1117 since boot: 0
+```
+
+## Watchdog verification
+
+Beacon processes killed at 18:05:33; the repetition trigger relaunched it at
+18:07:48 (**135 s**), session fresh afterwards. This is the behaviour that
+matters when a user or an EDR kills the beacon: no logon required.
+
+## Cache tidiness
+
+Stale test slugs removed from the guest (only `toko-v6` and `fresh-v9`
+remain). Old persistence entries (`demo-pkg`, `netsim`, `kasir-sim`) deleted
+from HKLM Run, scheduled tasks, and Common Startup. Both remaining tasks carry
+two triggers (boot + 5-minute repetition watchdog).
+
+## Scores after this round
+
+| Area | Before | After |
+|---|---|---|
+| C2 auth (`/task`, `/result`) | 0/10 | 9/10 |
+| Command reliability | 4/10 | 8/10 (resend + sid ack) |
+| Observability | 2/10 | 6/10 (file log; no metrics/alerting) |
+| Operator toolkit | 3/10 | 8/10 (recon, jobs, find, net, kill) |
+| Exfil capability | 4/10 | 8/10 (chunked, 512 MB ceiling) |
+| Watchdog | 0/10 | 8/10 (task repetition; in-memory job state) |
+| Persistence across reboot | 8/10 | 9/10 (verified v9) |
+| Stage/`pkg` exposure | unchanged | still public — **P0** |
