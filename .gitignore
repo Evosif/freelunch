@@ -20,3 +20,9 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Runtime state — minted stage keys, evidence of live victims
+sim/pkgkeys.json
+sim/logs/
+sim/.probe
+sim/.rearm
