@@ -30,10 +30,15 @@ def reset() -> None:
 
 
 def test_key() -> None:
-    expect = hmac.new(b"lab-dev-secret-change-me", b"lab-beacon-v1",
-                      hashlib.sha256).hexdigest()[:32]
-    check("session key derivation", session_key() == expect, session_key())
-    check("c2 uses same key", c2.SESSION_KEY == session_key(), c2.SESSION_KEY)
+    from lab.config import key_epoch, session_keys
+    ep = key_epoch()
+    expect = hmac.new(b"lab-dev-secret-change-me",
+                      b"lab-beacon-v1:%d" % ep, hashlib.sha256).hexdigest()[:32]
+    check("daily key derivation", session_key() == expect, session_key())
+    check("verifier accepts today", session_key() in c2._valid_keys())
+    check("verifier accepts yesterday", session_key(epoch=ep - 1) in c2._valid_keys())
+    check("verifier rejects 2 days old", session_key(epoch=ep - 2) not in c2._valid_keys())
+    check("two keys per window", len(session_keys()) == 2)
 
 
 def test_prune() -> None:

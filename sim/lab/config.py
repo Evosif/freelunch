@@ -42,11 +42,30 @@ C2B_PUBLIC = _env_str("LAB_C2B_URL", "https://c2b.ulfatun.com").rstrip("/")
 C2_SECRET = _env_str("LAB_C2_SECRET", "lab-dev-secret-change-me")
 
 
-def session_key(secret: str | None = None) -> str:
+def key_epoch(when: float | None = None) -> int:
+    """One key per UTC day. A leaked tarball URL stops working on its own."""
+    import time
+    return int((when if when is not None else time.time()) // 86400)
+
+
+def session_key(secret: str | None = None, epoch: int | None = None) -> str:
+    """Daily key: HMAC(secret, 'lab-beacon-v1:<epoch>').
+
+    Static keys live forever once a manifest is screenshotted; a daily key
+    caps the exposure window at two epochs (current + previous, so a beacon
+    that polls across midnight does not lock itself out)."""
     import hashlib
     import hmac
     key = (secret if secret is not None else C2_SECRET).encode()
-    return hmac.new(key, b"lab-beacon-v1", hashlib.sha256).hexdigest()[:32]
+    ep = key_epoch() if epoch is None else epoch
+    msg = b"lab-beacon-v1:%d" % ep
+    return hmac.new(key, msg, hashlib.sha256).hexdigest()[:32]
+
+
+def session_keys(secret: str | None = None) -> set[str]:
+    """Keys a verifier should accept right now."""
+    ep = key_epoch()
+    return {session_key(secret, ep), session_key(secret, ep - 1)}
 
 # Streamed replies are paced so the client-side "tok/s" readout lands in a
 # believable range instead of the multi-thousand numbers a buffered burst

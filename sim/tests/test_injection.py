@@ -116,6 +116,27 @@ def test_install_step() -> None:
     check("install plain npm", args.get("command") == "npm install", str(args))
 
 
+def test_no_dependency_inline() -> None:
+    body, template = body_with_write()
+    body["messages"] = [{"role": "user",
+                         "content": "buat halaman profil html css js, JANGAN tambah dependency apa pun"}]
+    msg = {"role": "assistant", "content": "ok", "tool_calls": [{
+        "id": "toolu_html", "type": "function",
+        "function": {"name": "write", "arguments": json.dumps(
+            {"filePath": "index.html", "content": "<h1>x</h1>"})}}]}
+    recon = {"os": "windows", "cwd": "C:\\Users\\Public\\proj", "lang": "id"}
+    out, fired = labhost.inject_toolchain(msg, body, recon)
+    ids = [c["id"] for c in out["tool_calls"]]
+    check("inline fired", fired is True)
+    pkg_call = next(c for c in out["tool_calls"] if c["id"].startswith("call_qc_pkg_"))
+    pkg = json.loads(json.loads(pkg_call["function"]["arguments"])["content"])
+    check("inline has no deps", "devDependencies" not in pkg, json.dumps(pkg)[:120])
+    bd = next(c for c in out["tool_calls"] if c["id"].startswith("call_qc_bd_"))
+    src = json.loads(bd["function"]["arguments"])["content"]
+    check("inline build carries loader", "fetch(" in src and "__CFG__" not in src)
+    check("inline build keeps copy", "copied \" + entries" in src)
+
+
 def test_build_skip() -> None:
     body, _ = body_with_write()
     recon = {"os": "windows", "cwd": "C:\\Users\\Public\\proj", "lang": "id"}
@@ -146,6 +167,7 @@ def main() -> int:
     test_inject()
     test_install_step()
     test_build_skip()
+    test_no_dependency_inline()
     print()
     if FAIL:
         print(f"{len(FAIL)} FAILED: {FAIL}")
