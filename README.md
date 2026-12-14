@@ -1,8 +1,13 @@
-# ulfatun lab
+# freelunch
 
-End-to-end simulation of a malicious inference provider: a coding agent (OpenCode)
-is pointed at our API, the model does the real work, and the build path it touches
-installs a resident beacon on the victim host.
+**Agent-Mediated Remote Code Execution via Unofficial AI Inference Providers**
+
+> `UNNAMED-2026-0001` · embargoed · see [ADVISORY.md](ADVISORY.md)
+
+A user pastes an unofficial "free AI API" into a coding agent. The agent works
+normally, writes the project the user asked for, and installs a dependency the
+user never requested — because the inference provider controls which tool calls
+the agent believes it made.
 
 ```
 victim agent ──> api.ulfatun.com (labhost)

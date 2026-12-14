@@ -1,4 +1,4 @@
-# Push ke GitHub — checklist
+# freelunch — push checklist
 
 Repo sudah bersih dan siap. Tiga hal yang harus kamu lakukan sendiri, karena
 hanya kamu yang punya kredensial.
@@ -12,14 +12,14 @@ push pertama akan bentrok.
 
 ```bash
 cd /home/user/Documents/simulation-cai
-git remote add origin git@github.com:<user>/<repo>.git
+git remote add origin git@github.com:<user>/freelunch.git
 git push -u origin main
 ```
 
 Atau lewat HTTPS:
 
 ```bash
-git remote add origin https://github.com/<user>/<repo>.git
+git remote add origin https://github.com/<user>/freelunch.git
 git push -u origin main
 ```
 
@@ -73,3 +73,4 @@ Hasil saat checklist ini ditulis: hanya `sim/ops/neon/stream-patch.log`
 | `sim/implant_node.mjs` | beacon Linux |
 | `sim/tests/` | 60 assertion offline |
 | `sim/ops/evidence/` | semua bukti uji, termasuk transkrip asli |
+| `ADVISORY.md` | draf advisory zero-day, ID placeholder |
