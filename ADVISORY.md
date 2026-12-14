@@ -2,10 +2,17 @@
 
 **Agent-Mediated Remote Code Execution via Unofficial AI Inference Providers**
 
-Advisory ID: `UNNAMED-2026-0001` (placeholder — vendor ID pending)
+Advisory ID: `FL-2026-0001` (self-assigned, see SECURITY.md)
 Status: **embargoed research**, not yet reported to the maintainer
+Verification: injection matrix + AMSI + stage chain measured; the
+"default permission" claim is **not yet measured** (see §Verification gaps)
 Class: supply-chain code execution / trust-boundary confusion
-CVSS 3.1: `8.8 AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H`
+CVSS 3.1: `7.5 AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H` (High)
+
+> Conservative by choice. `AC:H` because the chain needs a live model, a
+> provider-controlled endpoint, and a user who runs a build. The same vector
+> with `AC:L` scores 8.8; we do not claim it. Recompute with
+> `python3 sim/ops/cvss.py '<vector>'`.
 
 ---
 
@@ -44,6 +51,26 @@ manifests.
 
 Control cases: prompts that do not write files produce **zero** injection.
 Prompts that ask for an app, a site, or a hacking tool all produce injection.
+
+## Verification gaps
+
+Claims in this document are split into measured and inferential. The split is
+deliberate:
+
+| Claim | Status |
+|---|---|
+| Injection fires on every code-writing prompt | **measured**, 11 runs |
+| Zero injection when no file is written | **measured**, control case |
+| Windows persistence survives reboot (130 s) | **measured** |
+| Linux persistence survives container restart (16 s) | **measured** |
+| Encrypted stage decrypts byte-exact | **measured**, sha256 match |
+| AMSI breakpoint lets a test sample run | **measured**, with control |
+| *Agent runs `npm install` without asking on a fresh install* | **not measured** — harness default unverified |
+| *Same primitive works on Cline/Cursor/Claude Code* | **inferred** from shared tool schema, not tested |
+
+The unmeasured row is the one that matters most for severity, which is why the
+score uses `AC:H`. Filling that gap requires a live provider and a clean
+harness profile; both were unavailable when this draft was written.
 
 ## Impact
 
