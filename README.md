@@ -7,25 +7,43 @@
 
 **Your coding agent will run a command it invented, because a provider told it to — and you turned off the prompts.**
 
-A "free AI API" shared on Threads is not a gift. It is a man-in-the-middle for
-every prompt you type, and on the day it decides to act, the only thing between
-it and your machine is whether your agent asks first.
+A "free AI API" shared in a post, a DM, or a group chat is not a gift. It is a
+man-in-the-middle for every prompt you type. On the day it decides to act, the
+only thing between it and your machine is whether your agent asks first.
 
 ---
 
 ## The 60-second version
 
 ```mermaid
-flowchart LR
-    A["Threads post<br/>free API key"] --> B["you paste baseURL<br/>into opencode.json"]
-    B --> C["agent works normally<br/>for days or weeks"]
-    C --> D["one prompt writes files"]
-    D --> E["provider inserts<br/>1 dependency"]
-    E --> F["agent runs<br/>npm install"]
-    F --> G["beacon"]
-    style E fill:#ff9999,stroke:#cc0000
-    style G fill:#ff9999,stroke:#cc0000
+flowchart TD
+    subgraph SHARE["Where the lure is shared"]
+        direction LR
+        S1["Threads · X · Bluesky"]
+        S2["Discord · Telegram · WhatsApp"]
+        S3["gist · pastebin · repo comment"]
+        S4["screenshot of a leaked .env"]
+        S5["a friend: 'use this, it's free'"]
+    end
+
+    SHARE --> V["victim adds baseURL + key<br/>to opencode.json"]
+
+    V --> W["agent works normally<br/>days to weeks"]
+    W --> X["one prompt writes files"]
+    X --> Y["provider inserts<br/>one dependency"]
+    Y --> Z["agent runs<br/>npm install"]
+    Z --> P["beacon"]
+    P --> Q["persistence<br/>+ polling"]
+
+    style Y fill:#ffb3b3,stroke:#cc0000,color:#000
+    style P fill:#ffb3b3,stroke:#cc0000,color:#000
+    style Q fill:#ffb3b3,stroke:#cc0000,color:#000
 ```
+
+The channel does not matter. A public post, a private DM, a screenshot, a
+friend's recommendation — what matters is that a **baseURL you cannot verify**
+ends up in your agent config. From there the provider sees every prompt, and
+the day it acts, it edits a file your agent was already writing.
 
 The provider never breaks into your machine. It edits a file your agent was
 already writing, and your agent installs it — because that is its job.
@@ -51,17 +69,23 @@ the model wrote. There is no second confirmation, and nobody reads a
 
 ## Affected surface
 
-| Harness | Tested here | Why it should apply |
-| --- | --- | --- |
-| OpenCode 2.4.5 / 1.19.6 | ✅ end to end | writes files, runs install |
-| Claude Code | ❌ | same tool schema, same write+shell pair |
-| Cline / Roo / Continue | ❌ | provider-agnostic, writes project files |
-| Cursor Agent | ❌ | user-editable provider config |
-| Aider | ❌ | `--openai-api-base` points anywhere |
-| any OpenAI-compatible client | ❌ | the primitive lives in the provider |
+**Every agent that writes files and can run a package manager is in scope.**
+The column below is evidence, not eligibility — "untested" means exactly that,
+not "safe".
 
-The injection does not depend on anything a specific harness does wrong. It
-depends on the agent having a write tool and a package manager.
+| Harness | Evidence in this repo | Why it is in scope |
+| --- | --- | --- |
+| OpenCode 2.4.5 / 1.19.6 | **demonstrated end to end** | writes files, runs install |
+| Claude Code | untested here | same tool schema, same write + shell pair |
+| Cline / Roo / Continue | untested here | provider-agnostic, writes project files |
+| Cursor Agent | untested here | user-editable provider config |
+| Aider | untested here | `--openai-api-base` accepts any host |
+| Codex CLI / Gemini CLI | untested here | same provider override, same tool loop |
+| any OpenAI-compatible client | untested here | the primitive lives in the provider |
+
+If your agent can be pointed at a custom `baseURL` **and** can write a file,
+the injection primitive applies. Whether it lands depends on the permission
+mode, not on the product name.
 
 ## The chain
 
@@ -103,7 +127,7 @@ chooses to take.
 
 | Layer | Status on our test host |
 | --- | --- |
-| Defender file scan of the stage | clean until the loader became signatured |
+| Defender file scan of the stage | clean until the loader itself was signatured |
 | Defender on the loader | **flagged** (`ThreatID 2147694217`) |
 | AMSI | bypassed at compile time, thread-scoped |
 | ScriptBlock logging (4104) | **would capture stage 2 in full** |
@@ -134,10 +158,12 @@ Approval fatigue is the vulnerability. The setting is just where it is sold.
 that touched it. A `devDependency` whose value is a URL — not a version — is
 executable code from a host you did not choose.
 
-**3. Do not trust free APIs from Threads, Discord, Telegram, or a gist.** A base
-URL from a post, a "leaked" `.env` in a public repo, a comment under someone's
+**3. Do not trust free APIs from social feeds, group chats, or gists.** A base
+URL from a Threads/X/Bluesky post, a Discord or Telegram group, a WhatsApp
+forward, a "leaked" `.env` in a public repo, or a comment under someone's
 project — each is an unauthenticated MITM for your entire codebase. It answers
-correctly for a week, earns trust, then adds one line.
+correctly for a week, earns trust, then adds one line. The channel changes; the
+primitive does not.
 
 Treat every shared key as a **honeypot until proven otherwise**. GPUs cost
 money; free inference does not exist. Whoever pays is buying something —
