@@ -1,6 +1,9 @@
-Contact: mailto:security@freelunch.dev
-Expires: 2027-12-31T23:59:59.000Z
-Preferred-Languages: en, id
-Canonical: https://github.com/OWNER/freelunch/.well-known/security.txt
-Policy: https://github.com/OWNER/freelunch/blob/main/SECURITY.md
-Acknowledgments: https://github.com/OWNER/freelunch/blob/main/advisories/registry.json
+Contact: https://github.com/Evosif/freelunch/security/advisories/new
+Expires: 2027-06-14T00:00:00.000Z
+Preferred-Languages: en
+Canonical: https://github.com/Evosif/freelunch/blob/main/.well-known/security.txt
+Policy: https://github.com/Evosif/freelunch/blob/main/SECURITY.md
+Acknowledgments: https://github.com/Evosif/freelunch/blob/main/advisories/registry.json
+
+# This project has no mailbox. The only monitored channel is the GitHub private
+# advisory form above; a mailto that nobody reads is worse than an empty field.

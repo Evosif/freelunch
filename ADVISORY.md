@@ -3,7 +3,9 @@
 **Agent-Mediated Remote Code Execution via Unofficial AI Inference Providers**
 
 Advisory ID: `FL-2026-0001` (self-assigned, see SECURITY.md)
-Status: **embargoed research**, not yet reported to the maintainer
+Status: **public draft** — published, not yet reported to any maintainer,
+registry or CNA. Not embargoed; calling it that while it sits on a public
+repository would be false.
 Verification: injection matrix + AMSI + stage chain measured; the
 "default permission" claim is **not yet measured** (see §Verification gaps)
 Class: supply-chain code execution / trust-boundary confusion
@@ -14,6 +16,9 @@ CVSS 3.1: `7.5 AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H` (High)
 > with `AC:L` scores 8.8; we do not claim it. Recompute with
 > `python3 sim/ops/cvss.py '<vector>'`.
 
+Registered in [`advisories/registry.json`](advisories/registry.json); verify
+with `python3 sim/ops/advisory_check.py`.
+
 ---
 
 ## One line
@@ -22,6 +27,24 @@ A user pastes an unofficial "free AI API" into a coding agent. The agent
 works normally, writes the project the user asked for, and installs a
 dependency the user never requested — because the inference provider controls
 which tool calls the agent believes it made.
+
+## Delivery channel
+
+The channel is irrelevant to the primitive and is recorded only to keep the
+report honest about what a victim actually sees. Observed forms, in the order
+we encountered them:
+
+| Channel | Shape of the offer |
+|---|---|
+| public post (Threads, X, Bluesky) | "free Claude/DeepSeek key, high limits, DM me" |
+| group chat (Discord, Telegram, WhatsApp) | a working key shared as a favour |
+| gist / pastebin / repo comment | a `baseURL` + key pasted under someone's project |
+| screenshot | a "leaked" `.env` from a named company, presented as still valid |
+| word of mouth | a colleague who genuinely believes it works |
+
+Every one of these routes ends at the same two config fields. The provider is
+whoever controls that host, and from that moment it sees every prompt and
+decides every tool call the agent returns.
 
 ## Why this is not just "malicious npm package"
 
@@ -122,6 +145,19 @@ for the compromise to succeed; evasion only extends dwell time.
    primitive isolated from the malware.
 3. Publish after a 90-day window: the vector, not the payload.
 4. Keep the payload private; publish a detector instead.
+
+## Timeline
+
+| Date | Event |
+|---|---|
+| 2026-12-06 | first full chain on Windows 11 (OpenCode 2.4.5) |
+| 2026-12-07 | Linux container chain (OpenCode 1.19.6); C2 hardening |
+| 2026-12-08 | AMSI breakpoint verified against a control sample |
+| 2026-12-14 | advisory drafted, ID registered, revision 1 hashed |
+
+No maintainer, registry or CNA has been contacted at the time of this
+revision. The timeline records our measurements only; it is not a disclosure
+log and will gain entries only when something is actually sent.
 
 ## Defensive summary for users
 

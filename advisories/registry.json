@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "project": "freelunch",
+  "advisory_id_format": "FL-YYYY-NNNN",
+  "updated": "2026-12-14",
+  "advisories": [
+    {
+      "id": "FL-2026-0001",
+      "title": "Agent-Mediated Remote Code Execution via Unofficial AI Inference Providers",
+      "file": "ADVISORY.md",
+      "status": "public-draft",
+      "revision": 1,
+      "body_sha256": "108700292821e554f4eae5c649b18f7e40dd695c722b6dc42ce533ceb791545d",
+      "cvss_vector": "AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:H/A:H",
+      "cvss_score": 7.5,
+      "severity": "High",
+      "registered": "2026-12-14",
+      "cve": null,
+      "aliases": []
+    }
+  ]
+}

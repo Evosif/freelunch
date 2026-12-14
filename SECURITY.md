@@ -49,8 +49,26 @@ CVE path runs in parallel.
 
 | Purpose | Channel |
 |---|---|
-| Security reports about this repo | open a private advisory on the GitHub repo |
-| Disclosure coordination | `security@` mailbox listed in `.well-known/security.txt` |
+| Security reports about this repo | GitHub private advisory: `github.com/Evosif/freelunch/security/advisories/new` |
+| Disclosure coordination | same form; it is the only monitored channel |
 
-Response target: 5 working days for acknowledgement, 90 days before public
+There is deliberately no mailbox. An earlier revision of this file and of
+`.well-known/security.txt` listed `security@freelunch.dev`; the domain is
+parked and the address does not deliver. Publishing an address nobody reads is
+a failure mode for a disclosure policy, so the field was removed instead of
+being left to rot. If a mailbox is established later, it goes here and in
+`.well-known/security.txt` in the same commit.
+
+Response target: acknowledgement within 5 working days, 90 days before public
 disclosure, extendable by mutual agreement.
+
+## Registry
+
+[`advisories/registry.json`](advisories/registry.json) is the source of truth
+for what exists, at which revision, with which hash. The checker recomputes the
+hash of every referenced body and re-derives the CVSS score from the stored
+vector; a mismatch is a non-zero exit:
+
+```bash
+python3 sim/ops/advisory_check.py
+```

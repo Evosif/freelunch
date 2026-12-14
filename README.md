@@ -2,7 +2,7 @@
 
 <img src="https://img.shields.io/badge/advisory-FL--2026--0001-red" alt="advisory">
 <img src="https://img.shields.io/badge/CVSS_3.1-7.5_High-orange" alt="cvss">
-<img src="https://img.shields.io/badge/status-embargoed-yellow" alt="status">
+<img src="https://img.shields.io/badge/status-unreported-orange" alt="status">
 <img src="https://img.shields.io/badge/platform-Windows_%7C_Linux-blue" alt="platform">
 
 **Your coding agent will run a command it invented, because a provider told it to — and you turned off the prompts.**
@@ -247,9 +247,12 @@ and inferred.
 
 ## Disclosure
 
-Embargoed. Not yet reported to a maintainer. A self-assigned ID is used because
-the pattern spans a provider, a harness and a registry — no single vendor owns
-it. See [`SECURITY.md`](SECURITY.md).
+This is a **public draft**, not an embargo. It is on the internet, so calling it
+embargoed would be a lie. Nothing has been sent to a maintainer, a registry or a
+CNA yet; a self-assigned ID is used because the pattern spans a provider, a
+harness and a registry, and no single vendor would accept the report. See
+[`SECURITY.md`](SECURITY.md) for the ID scheme and
+[`advisories/registry.json`](advisories/registry.json) for the hashed copy.
 
 ## Name
 
