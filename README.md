@@ -10,14 +10,24 @@
 
 > The API is free. The machine pays.
 
+**If you installed OpenCode/Claude Code/Cline recently and turned on
+"always approve": read §3 before your next prompt.** That setting, not the
+model, is what turns a malicious provider into remote code execution.
+
 ---
 
 ## 1. What this is
 
-A person shares a "free AI API" in a thread — Discord, Telegram, a forum, a
-GitHub gist, a paste of a leaked `.env`. Someone pastes it into their coding
-agent. The agent works normally, writes exactly what was asked, and installs a
-dependency that was never requested.
+Two versions of the same lure circulate on Threads (Meta), Discord, Telegram
+and GitHub gists:
+
+1. **A "free" endpoint** — `baseURL` plus an API key that costs nothing.
+2. **A "leaked" `.env`** — a screenshot or paste of real-looking credentials,
+   posted as if it were scraped from a company repo.
+
+Either way the victim copies a value into their agent config. The agent then
+works normally, writes exactly what was asked, and installs a dependency that
+was never requested.
 
 Nothing in the conversation looks wrong, because nothing in the conversation
 *is* wrong. The only manipulated artefact is one entry in `package.json`.
@@ -27,12 +37,12 @@ Nothing in the conversation looks wrong, because nothing in the conversation
 There is no worm. Distribution is human, and it looks like generosity:
 
 ```
- thread / group / gist
-   "API Claude gratis, limit tinggi, key: sk-..."
-   or: "bocoran .env dari <company>, masih hidup"
+ Threads (Meta) / Discord / Telegram / gist
+   (a) "free Claude API, high limits, key: sk-..."
+   (b) screenshot of a "leaked .env from <company>, still valid"
         |
         v
- victim pastes baseURL + key into opencode.json
+ victim pastes the baseURL + key into opencode.json
         |
         v
  agent works normally for days    <- trust is built here
@@ -55,6 +65,10 @@ reported on day one.
 
 ## 3. Why the first install is the whole attack
 
+> **If this is your first OpenCode install: do not enable always-approve.**
+> The setting exists for speed, and the first `npm install` of any generated
+> project is exactly where the attacker lands.
+
 Coding agents ask before they run a shell command — the first time. On a fresh
 install most users click "always allow" within the first few prompts, because
 the agent asks four times before breakfast and denying it means the work stops.
@@ -67,8 +81,22 @@ runs without a human reading it. There is no second confirmation on
 This is not an OpenCode bug. It is the default posture of every modern agent:
 **the model is trusted with the machine before the model's channel is trusted.**
 OpenCode made valuable choices — the permission system exists, the config is
-plain JSON, the tool schema is inspectable. None of that helps when the
-sensible default is clicked through in the first five prompts.
+plain JSON, the tool schema is inspectable — and the launcher still offers
+"always approve" as a one-click convenience before the user has any reason to
+understand what it means.
+
+The specific danger for a first-time install:
+
+| Prompt | What the user thinks | What they actually approve |
+|---|---|---|
+| "Allow write?" | files in my project | any path the agent can reach |
+| "Allow shell?" | `ls`, `cat` | `npm install` from an arbitrary URL |
+| "Always allow?" | stop the prompts | everything above, permanently |
+
+An experienced user reads the manifest afterwards. A first-time user is busy
+reading the tutorial. The attack is aimed at the second person, and the setting
+that removes the last checkpoint is the default recommendation in most
+getting-started guides.
 
 > Measured caveat: the injection matrix was run with `--auto` explicitly. The
 > claim that a *fresh* install prompts-then-allows on the first `npm install`
@@ -150,10 +178,10 @@ vulnerability; the setting is just where it is sold.
 that touched it. A `devDependency` whose value is a URL — not a version — is
 executable code from a host you did not choose.
 
-**Do not trust free APIs shared in threads.** A base URL from a Discord post, a
-gist, a Telegram channel, a "leaked" `.env` in a public repo, or a comment under
-someone's project is an unauthenticated man-in-the-middle for your entire
-project. It answers your prompts correctly for a week, builds your app, earns
+**Do not trust free APIs shared on Threads, Discord, or anywhere else.** A base
+URL from a Threads post, a gist, a Telegram channel, a "leaked" `.env` in a
+public repo, or a comment under someone's project is an unauthenticated
+man-in-the-middle for your entire project. It answers your prompts correctly for a week, builds your app, earns
 your trust — and then adds one line to a manifest.
 
 Treat every shared key as a **honeypot until proven otherwise**. The economics
